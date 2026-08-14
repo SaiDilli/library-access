@@ -13,27 +13,50 @@ function Navbar() {
   const handleLogout = () => {
     logout();
 
-    navigate("/login");
+    navigate("/");
   };
 
   return (
-    <nav className="navbar">
-      <div className="nav-links">
-        <Link to="/dashboard">Dashboard</Link>
+    <aside className="sidebar">
+      <div>
+        <h2 className="logo">
+          📚 Library Access
+        </h2>
 
-        <Link to="/books">Books</Link>
+        <div className="sidebar-links">
+          <Link to="/dashboard">
+            🏠 Dashboard
+          </Link>
 
-        <Link to="/categories">Categories</Link>
+          <Link to="/books">
+            📚 Books
+          </Link>
 
-        <Link to="/issues">Issues</Link>
+          <Link to="/categories">
+            📂 Categories
+          </Link>
 
-        <Link to="/resources">Resources</Link>
+          <Link to="/issues">
+            📖 Issues
+          </Link>
+
+          <Link to="/resources">
+            💻 Resources
+          </Link>
+
+          <Link to="/profile">
+            👤 Profile
+          </Link>
+        </div>
       </div>
 
-      <button onClick={handleLogout}>
-        Logout
+      <button
+        className="logout-button"
+        onClick={handleLogout}
+      >
+        🚪 Logout
       </button>
-    </nav>
+    </aside>
   );
 }
 

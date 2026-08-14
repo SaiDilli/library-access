@@ -1,4 +1,9 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 
 import Books from "../pages/Books/Books";
 import Categories from "../pages/Categories/Categories";
@@ -7,7 +12,10 @@ import Resources from "../pages/Resources/Resources";
 
 import Login from "../pages/Auth/Login";
 import Register from "../pages/Auth/Register";
+
 import Dashboard from "../pages/Dashboard/Dashboard";
+
+import Profile from "../pages/Profile/Profile";
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -15,11 +23,25 @@ function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route
+          path="/"
+          element={
+            <Navigate
+              to="/login"
+              replace
+            />
+          }
+        />
 
-        <Route path="/login" element={<Login />} />
+        <Route
+          path="/login"
+          element={<Login />}
+        />
 
-        <Route path="/register" element={<Register />} />
+        <Route
+          path="/register"
+          element={<Register />}
+        />
 
         <Route
           path="/dashboard"
@@ -62,6 +84,15 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <Resources />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
             </ProtectedRoute>
           }
         />

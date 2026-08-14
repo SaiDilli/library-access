@@ -20,21 +20,36 @@ function IssueList() {
 
   return (
     <div>
-      <h2>Issue List</h2>
+      <h2>Issued Books</h2>
 
-      {issues.length === 0 ? (
-        <p>No issued books</p>
-      ) : (
-        issues.map((issue) => (
-          <div key={issue.id}>
-            <div key={issue.id}>
-  <p>Issue ID: {issue.id}</p>
+      <div className="issue-grid">
+        {issues.length === 0 ? (
+          <p>No issued books</p>
+        ) : (
+          issues.map((issue) => (
+            <div
+              className="issue-card"
+              key={issue.id}
+            >
+              <h3>Issue #{issue.id}</h3>
 
-  <hr />
-</div>
-          </div>
-        ))
-      )}
+              <p>
+                Status:
+                {" "}
+                {issue.status || "Issued"}
+              </p>
+
+              {issue.book && (
+                <p>
+                  Book:
+                  {" "}
+                  {issue.book.title}
+                </p>
+              )}
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 }

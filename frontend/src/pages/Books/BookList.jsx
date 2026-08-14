@@ -1,49 +1,314 @@
 import { useEffect, useState } from "react";
-import { getBooks } from "./BookService";
+
+import {
+  getBooks,
+  updateBook,
+  deleteBook,
+} from "./BookService";
+
+import ConfirmModal from "../../components/ConfirmModal";
 
 function BookList() {
   const [books, setBooks] = useState([]);
+
   const [search, setSearch] = useState("");
 
+  const [page, setPage] = useState(1);
+
+  const [totalPages, setTotalPages] =
+    useState(1);
+
+  const [isModalOpen, setIsModalOpen] =
+    useState(false);
+
+  const [selectedBook, setSelectedBook] =
+    useState(null);
+
+  const [message, setMessage] =
+    useState("");
+
+  const fetchBooks = async () => {
+    try {
+      const data = await getBooks(
+        search,
+        page
+      );
+
+      setBooks(data.books || []);
+
+      setTotalPages(
+        data.pagination?.totalPages || 1
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   useEffect(() => {
-    const fetchBooks = async () => {
-      try {
-       const data = await getBooks(search);
-
-        setBooks(data.books || []);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
     fetchBooks();
-  },[search]);
+  }, [search, page]);
+
+  const handleEdit = async (
+    book
+  ) => {
+    const title = prompt(
+      "Edit title",
+      book.title
+    );
+
+    if (!title) {
+      return;
+    }
+
+    const author = prompt(
+      "Edit author",
+      book.author
+    );
+
+    if (!author) {
+      return;
+    }
+
+    try {
+      await updateBook(book.id, {
+        title,
+        author,
+      });
+
+      setMessage(
+        "Book updated successfully."
+      );
+
+      fetchBooks();
+    } catch (error) {
+      setMessage(
+        "Failed to update book."
+      );
+
+      console.error(error);
+    }
+  };
+
+  const openDeleteModal = (
+    book
+  ) => {
+    setSelectedBook(book);
+
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteBook(
+        selectedBook.id
+      );
+
+      setMessage(
+        "Book deleted successfully."
+      );
+
+      fetchBooks();
+    } catch (error) {
+      setMessage(
+        "Failed to delete book."
+      );
+
+      console.error(error);
+    }
+
+    setIsModalOpen(false);
+  };
+
+  const getStatus = (book) => {
+    if (book.availableCopies <= 0) {
+      return (
+        <span className="status out-of-stock">
+          Out of Stock
+        </span>
+      );
+    }
+
+    if (
+      book.availableCopies <
+      book.totalCopies
+    ) {
+      return (
+        <span className="status issued">
+          Issued
+        </span>
+      );
+    }
+
+    return (
+      <span className="status available">
+        Available
+      </span>
+    );
+  };
+
+  const totalBooks = books.length;
+
+  const availableBooks =
+    books.filter(
+      (book) =>
+        book.availableCopies ===
+        book.totalCopies
+    ).length;
+
+  const issuedBooks =
+    books.filter(
+      (book) =>
+        book.availableCopies > 0 &&
+        book.availableCopies <
+          book.totalCopies
+    ).length;
+
+  const outOfStockBooks =
+    books.filter(
+      (book) =>
+        book.availableCopies === 0
+    ).length;
 
   return (
     <div>
-      <h2>Book List</h2>
-      <input
-  type="text"
-  placeholder="Search books..."
-  value={search}
-  onChange={(e) => setSearch(e.target.value)}
-/>
+      <h2>Library Collection</h2>
 
-      {books.length === 0 ? (
-        <p>No books available</p>
-      ) : (
-        books.map((book) => (
-          <div key={book.id}>
-            <div key={book.id}>
-  <h3>{book.title}</h3>
-
-  <p>Author: {book.author}</p>
-
-  <hr />
-</div>
-          </div>
-        ))
+      {message && (
+        <div className="notification">
+          {message}
+        </div>
       )}
+
+      <div className="book-stats">
+        <div className="stat-card">
+          <h3>{totalBooks}</h3>
+
+          <p>Total Books</p>
+        </div>
+
+        <div className="stat-card">
+          <h3>
+            {availableBooks}
+          </h3>
+
+          <p>Available</p>
+        </div>
+
+        <div className="stat-card">
+          <h3>{issuedBooks}</h3>
+
+          <p>Issued</p>
+        </div>
+
+        <div className="stat-card">
+          <h3>
+            {outOfStockBooks}
+          </h3>
+
+          <p>Out of Stock</p>
+        </div>
+      </div>
+
+      <input
+        className="search-box"
+        type="text"
+        placeholder="Search books..."
+        value={search}
+        onChange={(event) => {
+          setSearch(
+            event.target.value
+          );
+
+          setPage(1);
+        }}
+      />
+
+      <div className="book-grid">
+        {books.map((book) => (
+          <div
+            className="book-card"
+            key={book.id}
+          >
+            <h3>{book.title}</h3>
+
+            <p>
+              Author:
+              {" "}
+              {book.author}
+            </p>
+
+            {getStatus(book)}
+
+            <p>
+              Copies:
+              {" "}
+              {
+                book.availableCopies
+              }
+              /
+              {book.totalCopies}
+            </p>
+
+            <div className="book-actions">
+              <button
+                onClick={() =>
+                  handleEdit(book)
+                }
+              >
+                ✏️ Edit
+              </button>
+
+              <button
+                className="delete-button"
+                onClick={() =>
+                  openDeleteModal(
+                    book
+                  )
+                }
+              >
+                🗑️ Delete
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="pagination">
+        <button
+          disabled={page === 1}
+          onClick={() =>
+            setPage(page - 1)
+          }
+        >
+          Previous
+        </button>
+
+        <span>
+          Page {page} of{" "}
+          {totalPages}
+        </span>
+
+        <button
+          disabled={
+            page === totalPages
+          }
+          onClick={() =>
+            setPage(page + 1)
+          }
+        >
+          Next
+        </button>
+      </div>
+
+      <ConfirmModal
+        isOpen={isModalOpen}
+        title="Delete Book"
+        message="Are you sure you want to delete this book?"
+        onConfirm={handleDelete}
+        onCancel={() =>
+          setIsModalOpen(false)
+        }
+      />
     </div>
   );
 }

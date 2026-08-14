@@ -29,32 +29,30 @@ function AddBook() {
   };
 
   return (
-    <div>
-      <h2>Add Book</h2>
+    <div className="book-form-card">
+      <h2>Add New Book</h2>
 
       <form onSubmit={handleSubmit}>
         <input
           type="text"
           placeholder="Book title"
           value={title}
-          onChange={(event) => setTitle(event.target.value)}
+          onChange={(event) =>
+            setTitle(event.target.value)
+          }
         />
-
-        <br />
-        <br />
 
         <input
           type="text"
           placeholder="Author"
           value={author}
-          onChange={(event) => setAuthor(event.target.value)}
+          onChange={(event) =>
+            setAuthor(event.target.value)
+          }
         />
 
-        <br />
-        <br />
-
         <button type="submit">
-          Add
+          Add Book
         </button>
       </form>
     </div>

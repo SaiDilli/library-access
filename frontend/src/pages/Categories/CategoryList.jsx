@@ -20,17 +20,28 @@ function CategoryList() {
 
   return (
     <div>
-      <h2>Category List</h2>
+      <h2>Book Categories</h2>
 
-      {categories.length === 0 ? (
-        <p>No categories available</p>
-      ) : (
-        categories.map((category) => (
-          <div key={category.id}>
-            <p>{category.name}</p>
-          </div>
-        ))
-      )}
+      <div className="category-grid">
+        {categories.length === 0 ? (
+          <p>No categories available</p>
+        ) : (
+          categories.map((category) => (
+            <div
+              className="category-card"
+              key={category.id}
+            >
+              <h3>{category.name}</h3>
+
+              <p>
+                Total Books:
+                {" "}
+                {category._count?.books || 0}
+              </p>
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 }

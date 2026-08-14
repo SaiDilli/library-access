@@ -1,44 +1,11 @@
 const prisma = require("../config/prisma");
 
-const getUsers = async (req, res) => {
+const getCurrentUser = async (req, res) => {
   try {
-    const users = await prisma.user.findMany({
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        studentId: true,
-        department: true,
-        createdAt: true,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
-
-    res.json(users);
-  } catch (error) {
-    console.error("Get users error:", error);
-
-    res.status(500).json({
-      message: "Failed to fetch users",
-    });
-  }
-};
-
-const getUserById = async (req, res) => {
-  try {
-    const id = Number(req.params.id);
-
-    if (Number.isNaN(id)) {
-      return res.status(400).json({
-        message: "Invalid user ID",
-      });
-    }
-
     const user = await prisma.user.findUnique({
-      where: { id },
+      where: {
+        id: req.user.userId,
+      },
       select: {
         id: true,
         name: true,
@@ -58,33 +25,111 @@ const getUserById = async (req, res) => {
 
     res.json(user);
   } catch (error) {
-    console.error("Get user error:", error);
+    console.error(
+      "Get current user error:",
+      error
+    );
 
     res.status(500).json({
-      message: "Failed to fetch user",
+      message:
+        "Failed to fetch profile",
     });
   }
 };
 
-const updateUser = async (req, res) => {
+const getUsers = async (req, res) => {
   try {
-    const id = Number(req.params.id);
+    const users =
+      await prisma.user.findMany({
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          studentId: true,
+          department: true,
+          createdAt: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
+
+    res.json(users);
+  } catch (error) {
+    console.error(
+      "Get users error:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Failed to fetch users",
+    });
+  }
+};
+
+const getUserById = async (
+  req,
+  res
+) => {
+  try {
+    const id = Number(
+      req.params.id
+    );
 
     if (Number.isNaN(id)) {
       return res.status(400).json({
-        message: "Invalid user ID",
+        message:
+          "Invalid user ID",
       });
     }
 
-    const existingUser = await prisma.user.findUnique({
-      where: { id },
-    });
+    const user =
+      await prisma.user.findUnique({
+        where: {
+          id,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          studentId: true,
+          department: true,
+          createdAt: true,
+        },
+      });
 
-    if (!existingUser) {
+    if (!user) {
       return res.status(404).json({
-        message: "User not found",
+        message:
+          "User not found",
       });
     }
+
+    res.json(user);
+  } catch (error) {
+    console.error(
+      "Get user error:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Failed to fetch user",
+    });
+  }
+};
+
+const updateUser = async (
+  req,
+  res
+) => {
+  try {
+    const id = Number(
+      req.params.id
+    );
 
     const {
       name,
@@ -92,74 +137,79 @@ const updateUser = async (req, res) => {
       studentId,
     } = req.body;
 
-    const user = await prisma.user.update({
-      where: { id },
-      data: {
-        name,
-        department,
-        studentId,
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        studentId: true,
-        department: true,
-        createdAt: true,
-      },
-    });
+    const user =
+      await prisma.user.update({
+        where: {
+          id,
+        },
+        data: {
+          name,
+          department,
+          studentId,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          studentId: true,
+          department: true,
+          createdAt: true,
+        },
+      });
 
     res.json({
-      message: "User updated successfully",
+      message:
+        "User updated successfully",
       user,
     });
   } catch (error) {
-    console.error("Update user error:", error);
+    console.error(
+      "Update user error:",
+      error
+    );
 
     res.status(500).json({
-      message: "Failed to update user",
+      message:
+        "Failed to update user",
     });
   }
 };
 
-const deleteUser = async (req, res) => {
+const deleteUser = async (
+  req,
+  res
+) => {
   try {
-    const id = Number(req.params.id);
-
-    if (Number.isNaN(id)) {
-      return res.status(400).json({
-        message: "Invalid user ID",
-      });
-    }
-
-    const existingUser = await prisma.user.findUnique({
-      where: { id },
-    });
-
-    if (!existingUser) {
-      return res.status(404).json({
-        message: "User not found",
-      });
-    }
+    const id = Number(
+      req.params.id
+    );
 
     await prisma.user.delete({
-      where: { id },
+      where: {
+        id,
+      },
     });
 
     res.json({
-      message: "User deleted successfully",
+      message:
+        "User deleted successfully",
     });
   } catch (error) {
-    console.error("Delete user error:", error);
+    console.error(
+      "Delete user error:",
+      error
+    );
 
     res.status(500).json({
-      message: "Failed to delete user",
+      message:
+        "Failed to delete user",
     });
   }
 };
 
 module.exports = {
+  getCurrentUser,
   getUsers,
   getUserById,
   updateUser,

@@ -8,7 +8,10 @@ const {
 } = require("../controllers/userController");
 
 const authenticate = require("../middleware/authMiddleware");
-const librarianOnly = require("../middleware/librarianMiddleware");
+
+const librarianOnly = require(
+  "../middleware/librarianMiddleware"
+);
 
 const router = express.Router();
 
@@ -22,14 +25,12 @@ router.get(
 router.get(
   "/:id",
   authenticate,
-  librarianOnly,
   getUserById
 );
 
 router.put(
   "/:id",
   authenticate,
-  librarianOnly,
   updateUser
 );
 
