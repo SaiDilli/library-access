@@ -1,0 +1,31 @@
+.navbar {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  padding: 20px;
+
+  background: white;
+
+  margin-bottom: 20px;
+}
+
+.nav-links {
+  display: flex;
+
+  gap: 20px;
+}
+
+.nav-links a {
+  color: black;
+
+  font-weight: bold;
+}
+
+.navbar button {
+  padding: 8px 16px;
+
+  cursor: pointer;
+}

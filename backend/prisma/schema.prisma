@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id         Int         @id @default(autoincrement())
+  name       String
+  email      String      @unique
+  password   String
+  role       Role        @default(STUDENT)
+  studentId  String?     @unique
+  department String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  bookIssues BookIssue[]
+}
+
+model Book {
+  id              Int         @id @default(autoincrement())
+  title           String
+  author          String
+  isbn            String?     @unique
+  description     String?
+  totalCopies     Int         @default(1)
+  availableCopies Int         @default(1)
+  coverImage      String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  categoryId      Int?
+  category        Category?   @relation("CategoryBooks", fields: [categoryId], references: [id])
+  bookIssues      BookIssue[]
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  books     Book[]   @relation("CategoryBooks")
+}
+
+model BookIssue {
+  id         Int         @id @default(autoincrement())
+  userId     Int
+  bookId     Int
+  issueDate  DateTime    @default(now())
+  dueDate    DateTime
+  returnDate DateTime?
+  status     IssueStatus @default(ISSUED)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  book       Book        @relation(fields: [bookId], references: [id])
+  user       User        @relation(fields: [userId], references: [id])
+}
+
+model DigitalResource {
+  id          Int          @id @default(autoincrement())
+  title       String
+  description String?
+  resourceUrl String
+  type        ResourceType
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+enum Role {
+  STUDENT
+  LIBRARIAN
+}
+
+enum IssueStatus {
+  ISSUED
+  RETURNED
+  OVERDUE
+}
+
+enum ResourceType {
+  PDF
+  EBOOK
+  DOCUMENT
+  VIDEO
+  OTHER
+}
