@@ -9,11 +9,17 @@ import {
   updateProfile,
 } from "./ProfileService";
 
+import { getIssues } from "../Issues/IssueService";
+
 function Profile() {
-  const { user } = useContext(AuthContext);
+  const { user } =
+    useContext(AuthContext);
 
   const [profile, setProfile] =
     useState(null);
+
+  const [issues, setIssues] =
+    useState([]);
 
   const [loading, setLoading] =
     useState(true);
@@ -34,37 +40,68 @@ function Profile() {
     useState("");
 
   useEffect(() => {
-    const fetchProfile =
+    const fetchData =
       async () => {
-        try {
-          if (!user?.id) {
-            return;
-          }
+        if (!user) {
+          setLoading(false);
 
-          const data =
+          return;
+        }
+
+        try {
+          const profileData =
             await getProfile(
               user.id
             );
 
-          setProfile(data);
+          setProfile(profileData);
 
-          setName(data.name || "");
+          setName(
+            profileData.name ||
+              ""
+          );
 
           setDepartment(
-            data.department || ""
+            profileData.department ||
+              ""
           );
 
           setStudentId(
-            data.studentId || ""
+            profileData.studentId ||
+              ""
           );
+
+          try {
+            const issueData =
+              await getIssues();
+
+            setIssues(
+              Array.isArray(
+                issueData
+              )
+                ? issueData
+                : issueData
+                    .issues || []
+            );
+          } catch (error) {
+            console.error(
+              "Issue error:",
+              error
+            );
+
+            setIssues([]);
+          }
         } catch (error) {
-          console.error(error);
+          console.error(
+            "Profile error:",
+            error
+          );
         } finally {
           setLoading(false);
         }
       };
 
-    fetchProfile();
+    fetchData();
   }, [user]);
 
   const handleUpdate =
@@ -112,11 +149,26 @@ function Profile() {
     return (
       <MainLayout>
         <p>
-          Unable to load profile.
+          Unable to load
+          profile.
         </p>
       </MainLayout>
     );
   }
+
+  const activeBooks =
+    issues.filter(
+      (issue) =>
+        issue.status ===
+        "ISSUED"
+    ).length;
+
+  const returnedBooks =
+    issues.filter(
+      (issue) =>
+        issue.status ===
+        "RETURNED"
+    ).length;
 
   return (
     <MainLayout>
@@ -151,6 +203,7 @@ function Profile() {
 
         {editing ? (
           <form
+            className="profile-edit-form"
             onSubmit={
               handleUpdate
             }
@@ -200,9 +253,7 @@ function Profile() {
             />
 
             <div className="profile-actions">
-              <button
-                type="submit"
-              >
+              <button type="submit">
                 Save
               </button>
 
@@ -225,9 +276,7 @@ function Profile() {
                 <strong>
                   Email:
                 </strong>{" "}
-                {
-                  profile.email
-                }
+                {profile.email}
               </p>
 
               <p>
@@ -250,22 +299,109 @@ function Profile() {
                 <strong>
                   Role:
                 </strong>{" "}
-                {
-                  profile.role
-                }
+                {profile.role}
               </p>
             </div>
 
-            <button
-              onClick={() =>
-                setEditing(
-                  true
-                )
-              }
-            >
-              Edit Profile
-            </button>
+            <div className="profile-actions">
+              <button
+                onClick={() =>
+                  setEditing(
+                    true
+                  )
+                }
+              >
+                Edit Profile
+              </button>
+            </div>
           </>
+        )}
+      </div>
+
+      <h2
+        style={{
+          marginTop: "40px",
+        }}
+      >
+        Reading Activity
+      </h2>
+
+      <div className="book-stats">
+        <div className="stat-card">
+          <h3>
+            {issues.length}
+          </h3>
+
+          <p>
+            Total Borrowed
+          </p>
+        </div>
+
+        <div className="stat-card">
+          <h3>
+            {activeBooks}
+          </h3>
+
+          <p>
+            Currently Reading
+          </p>
+        </div>
+
+        <div className="stat-card">
+          <h3>
+            {returnedBooks}
+          </h3>
+
+          <p>Returned</p>
+        </div>
+      </div>
+
+      <div className="issue-grid">
+        {issues.length === 0 ? (
+          <div className="issue-card">
+            <h3>
+              No Reading
+              Activity
+            </h3>
+
+            <p>
+              Borrow a book to
+              see your history.
+            </p>
+          </div>
+        ) : (
+          issues.map(
+            (issue) => (
+              <div
+                key={
+                  issue.id
+                }
+                className="issue-card"
+              >
+                <h3>
+                  {issue.book
+                    ?.title ||
+                    "Book"}
+                </h3>
+
+                <p>
+                  Status:{" "}
+                  {
+                    issue.status
+                  }
+                </p>
+
+                {issue.dueDate && (
+                  <p>
+                    Due Date:{" "}
+                    {new Date(
+                      issue.dueDate
+                    ).toLocaleDateString()}
+                  </p>
+                )}
+              </div>
+            )
+          )
         )}
       </div>
     </MainLayout>

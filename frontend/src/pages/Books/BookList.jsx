@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import {
   getBooks,
+  issueBook,
   updateBook,
   deleteBook,
 } from "./BookService";
@@ -83,6 +84,39 @@ function BookList() {
     } catch (error) {
       setMessage(
         "Failed to update book."
+      );
+
+      console.error(error);
+    }
+  };
+
+  const handleIssue = async (
+    book
+  ) => {
+    try {
+      const dueDate =
+        new Date();
+
+      dueDate.setDate(
+        dueDate.getDate() + 7
+      );
+
+      await issueBook({
+        bookId: book.id,
+        dueDate:
+          dueDate.toISOString(),
+      });
+
+      setMessage(
+        "Book issued successfully."
+      );
+
+      fetchBooks();
+    } catch (error) {
+      setMessage(
+        error.response?.data
+          ?.message ||
+          "Failed to issue book."
       );
 
       console.error(error);
@@ -232,9 +266,7 @@ function BookList() {
             <h3>{book.title}</h3>
 
             <p>
-              Author:
-              {" "}
-              {book.author}
+              Author: {book.author}
             </p>
 
             {getStatus(book)}
@@ -267,6 +299,18 @@ function BookList() {
                 }
               >
                 🗑️ Delete
+              </button>
+
+              <button
+                disabled={
+                  book.availableCopies <=
+                  0
+                }
+                onClick={() =>
+                  handleIssue(book)
+                }
+              >
+                📚 Issue
               </button>
             </div>
           </div>
