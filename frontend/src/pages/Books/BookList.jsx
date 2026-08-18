@@ -7,14 +7,19 @@ import {
   deleteBook,
 } from "./BookService";
 
+import api from "../../services/api";
+
 import ConfirmModal from "../../components/ConfirmModal";
 
 function BookList() {
-  const [books, setBooks] = useState([]);
+  const [books, setBooks] =
+    useState([]);
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] =
+    useState("");
 
-  const [page, setPage] = useState(1);
+  const [page, setPage] =
+    useState(1);
 
   const [totalPages, setTotalPages] =
     useState(1);
@@ -38,7 +43,8 @@ function BookList() {
       setBooks(data.books || []);
 
       setTotalPages(
-        data.pagination?.totalPages || 1
+        data.pagination?.totalPages ||
+          1
       );
     } catch (error) {
       console.error(error);
@@ -94,8 +100,7 @@ function BookList() {
     book
   ) => {
     try {
-      const dueDate =
-        new Date();
+      const dueDate = new Date();
 
       dueDate.setDate(
         dueDate.getDate() + 7
@@ -123,6 +128,28 @@ function BookList() {
     }
   };
 
+  const handleReserve =
+    async (bookId) => {
+      try {
+        await api.post(
+          "/reservations",
+          {
+            bookId,
+          }
+        );
+
+        setMessage(
+          "Book reserved successfully."
+        );
+      } catch (error) {
+        setMessage(
+          error.response?.data
+            ?.message ||
+            "Failed to reserve book."
+        );
+      }
+    };
+
   const openDeleteModal = (
     book
   ) => {
@@ -131,30 +158,33 @@ function BookList() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async () => {
-    try {
-      await deleteBook(
-        selectedBook.id
-      );
+  const handleDelete =
+    async () => {
+      try {
+        await deleteBook(
+          selectedBook.id
+        );
 
-      setMessage(
-        "Book deleted successfully."
-      );
+        setMessage(
+          "Book deleted successfully."
+        );
 
-      fetchBooks();
-    } catch (error) {
-      setMessage(
-        "Failed to delete book."
-      );
+        fetchBooks();
+      } catch (error) {
+        setMessage(
+          "Failed to delete book."
+        );
 
-      console.error(error);
-    }
+        console.error(error);
+      }
 
-    setIsModalOpen(false);
-  };
+      setIsModalOpen(false);
+    };
 
   const getStatus = (book) => {
-    if (book.availableCopies <= 0) {
+    if (
+      book.availableCopies <= 0
+    ) {
       return (
         <span className="status out-of-stock">
           Out of Stock
@@ -180,7 +210,8 @@ function BookList() {
     );
   };
 
-  const totalBooks = books.length;
+  const totalBooks =
+    books.length;
 
   const availableBooks =
     books.filter(
@@ -192,7 +223,8 @@ function BookList() {
   const issuedBooks =
     books.filter(
       (book) =>
-        book.availableCopies > 0 &&
+        book.availableCopies >
+          0 &&
         book.availableCopies <
           book.totalCopies
     ).length;
@@ -200,12 +232,15 @@ function BookList() {
   const outOfStockBooks =
     books.filter(
       (book) =>
-        book.availableCopies === 0
+        book.availableCopies ===
+        0
     ).length;
 
   return (
     <div>
-      <h2>Library Collection</h2>
+      <h2>
+        Library Collection
+      </h2>
 
       {message && (
         <div className="notification">
@@ -239,7 +274,9 @@ function BookList() {
             {outOfStockBooks}
           </h3>
 
-          <p>Out of Stock</p>
+          <p>
+            Out of Stock
+          </p>
         </div>
       </div>
 
@@ -263,10 +300,14 @@ function BookList() {
             className="book-card"
             key={book.id}
           >
-            <h3>{book.title}</h3>
+            <h3>
+              {book.title}
+            </h3>
 
             <p>
-              Author: {book.author}
+              Author:
+              {" "}
+              {book.author}
             </p>
 
             {getStatus(book)}
@@ -301,17 +342,28 @@ function BookList() {
                 🗑️ Delete
               </button>
 
-              <button
-                disabled={
-                  book.availableCopies <=
-                  0
-                }
-                onClick={() =>
-                  handleIssue(book)
-                }
-              >
-                📚 Issue
-              </button>
+              {book.availableCopies >
+              0 ? (
+                <button
+                  onClick={() =>
+                    handleIssue(
+                      book
+                    )
+                  }
+                >
+                  📚 Issue
+                </button>
+              ) : (
+                <button
+                  onClick={() =>
+                    handleReserve(
+                      book.id
+                    )
+                  }
+                >
+                  🔖 Reserve
+                </button>
+              )}
             </div>
           </div>
         ))}
@@ -319,7 +371,9 @@ function BookList() {
 
       <div className="pagination">
         <button
-          disabled={page === 1}
+          disabled={
+            page === 1
+          }
           onClick={() =>
             setPage(page - 1)
           }
@@ -348,7 +402,9 @@ function BookList() {
         isOpen={isModalOpen}
         title="Delete Book"
         message="Are you sure you want to delete this book?"
-        onConfirm={handleDelete}
+        onConfirm={
+          handleDelete
+        }
         onCancel={() =>
           setIsModalOpen(false)
         }

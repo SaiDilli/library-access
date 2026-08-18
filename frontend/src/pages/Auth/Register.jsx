@@ -8,16 +8,26 @@ import {
 import { registerUser } from "../../services/authService";
 
 function Register() {
-  const [name, setName] =
-    useState("");
-
-  const [email, setEmail] =
-    useState("");
-
-  const [password, setPassword] =
-    useState("");
-
   const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    registrationNumber: "",
+    name: "",
+    year: "",
+    branch: "",
+    section: "",
+    phoneNumber: "",
+    email: "",
+    password: "",
+  });
+
+  const handleChange = (event) => {
+    setForm({
+      ...form,
+      [event.target.name]:
+        event.target.value,
+    });
+  };
 
   const handleSubmit = async (
     event
@@ -25,21 +35,15 @@ function Register() {
     event.preventDefault();
 
     try {
-      await registerUser({
-        name,
-        email,
-        password,
-      });
+      await registerUser(form);
 
       alert(
         "Registration successful"
       );
 
-      navigate("/");
+      navigate("/login");
     } catch {
-      alert(
-        "Registration failed"
-      );
+      alert("Registration failed");
     }
   };
 
@@ -52,36 +56,65 @@ function Register() {
 
         <form onSubmit={handleSubmit}>
           <input
-            type="text"
-            placeholder="Name"
-            value={name}
-            onChange={(event) =>
-              setName(
-                event.target.value
-              )
+            name="registrationNumber"
+            placeholder="Registration Number"
+            value={
+              form.registrationNumber
             }
+            onChange={handleChange}
+          />
+
+          <input
+            name="name"
+            placeholder="Name"
+            value={form.name}
+            onChange={handleChange}
+          />
+
+          <input
+            name="year"
+            placeholder="Year"
+            value={form.year}
+            onChange={handleChange}
+          />
+
+          <input
+            name="branch"
+            placeholder="Branch"
+            value={form.branch}
+            onChange={handleChange}
+          />
+
+          <input
+            name="section"
+            placeholder="Section"
+            value={form.section}
+            onChange={handleChange}
+          />
+
+          <input
+            name="phoneNumber"
+            placeholder="Phone Number"
+            value={
+              form.phoneNumber
+            }
+            onChange={handleChange}
           />
 
           <input
             type="email"
+            name="email"
             placeholder="Email"
-            value={email}
-            onChange={(event) =>
-              setEmail(
-                event.target.value
-              )
-            }
+            value={form.email}
+            onChange={handleChange}
           />
 
           <input
             type="password"
+            name="password"
             placeholder="Password"
-            value={password}
-            onChange={(event) =>
-              setPassword(
-                event.target.value
-              )
-            }
+            value={form.password}
+            onChange={handleChange}
           />
 
           <button type="submit">
@@ -92,9 +125,8 @@ function Register() {
         <p>
           Already have an account?
 
-          {" "}
-
-          <Link to="/">
+          <Link to="/login">
+            {" "}
             Login
           </Link>
         </p>

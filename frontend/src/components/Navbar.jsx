@@ -8,7 +8,8 @@ import "./Navbar.css";
 function Navbar() {
   const navigate = useNavigate();
 
-  const { logout } = useContext(AuthContext);
+  const { logout } =
+    useContext(AuthContext);
 
   const handleLogout = () => {
     logout();
@@ -38,6 +39,10 @@ function Navbar() {
 
           <Link to="/issues">
             📖 Issues
+          </Link>
+
+          <Link to="/notifications">
+            🔔 Notifications
           </Link>
 
           <Link to="/resources">

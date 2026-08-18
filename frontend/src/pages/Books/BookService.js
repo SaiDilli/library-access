@@ -17,46 +17,58 @@ export const getBooks = async (
   return response.data;
 };
 
-export const createBook = async (
-  data
-) => {
-  const response = await api.post(
-    "/books",
-    data
-  );
+export const createBook =
+  async (data) => {
+    const response =
+      await api.post(
+        "/books",
+        data
+      );
 
-  return response.data;
-};
+    return response.data;
+  };
 
-export const issueBook = async (
-  data
-) => {
-  const response = await api.post(
-    "/issues",
-    data
-  );
+export const issueBook =
+  async (data) => {
+    const response =
+      await api.post(
+        "/issues",
+        data
+      );
 
-  return response.data;
-};
+    return response.data;
+  };
 
-export const updateBook = async (
-  id,
-  data
-) => {
-  const response = await api.put(
-    `/books/${id}`,
-    data
-  );
+export const reserveBook =
+  async (bookId) => {
+    const response =
+      await api.post(
+        "/reservations",
+        {
+          bookId,
+        }
+      );
 
-  return response.data;
-};
+    return response.data;
+  };
 
-export const deleteBook = async (
-  id
-) => {
-  const response = await api.delete(
-    `/books/${id}`
-  );
+export const updateBook =
+  async (id, data) => {
+    const response =
+      await api.put(
+        `/books/${id}`,
+        data
+      );
 
-  return response.data;
-};
+    return response.data;
+  };
+
+export const deleteBook =
+  async (id) => {
+    const response =
+      await api.delete(
+        `/books/${id}`
+      );
+
+    return response.data;
+  };

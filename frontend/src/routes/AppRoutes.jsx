@@ -9,6 +9,7 @@ import Books from "../pages/Books/Books";
 import Categories from "../pages/Categories/Categories";
 import Issues from "../pages/Issues/Issues";
 import Resources from "../pages/Resources/Resources";
+import Notifications from "../pages/Notifications/Notifications";
 
 import Login from "../pages/Auth/Login";
 import Register from "../pages/Auth/Register";
@@ -75,6 +76,15 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <Issues />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute>
+              <Notifications />
             </ProtectedRoute>
           }
         />

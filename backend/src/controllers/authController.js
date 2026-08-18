@@ -1,86 +1,135 @@
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+
 const prisma = require("../config/prisma");
 
 const register = async (req, res) => {
   try {
-    const { name, email, password, studentId, department } = req.body;
+    const {
+      registrationNumber,
+      name,
+      year,
+      branch,
+      section,
+      phoneNumber,
+      email,
+      password,
+    } = req.body;
 
-    if (!name || !email || !password) {
+    if (
+      !registrationNumber ||
+      !name ||
+      !year ||
+      !branch ||
+      !section ||
+      !phoneNumber ||
+      !email ||
+      !password
+    ) {
       return res.status(400).json({
-        message: "Name, email and password are required",
+        message: "All fields are required",
       });
     }
 
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
+    const existingEmail =
+      await prisma.user.findUnique({
+        where: {
+          email,
+        },
+      });
 
-    if (existingUser) {
+    if (existingEmail) {
       return res.status(409).json({
-        message: "User already exists",
+        message:
+          "Email already exists",
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const existingRegistration =
+      await prisma.user.findUnique({
+        where: {
+          registrationNumber,
+        },
+      });
 
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email,
-        password: hashedPassword,
-        studentId,
-        department,
-      },
-    });
+    if (existingRegistration) {
+      return res.status(409).json({
+        message:
+          "Registration number already exists",
+      });
+    }
+
+    const hashedPassword =
+      await bcrypt.hash(
+        password,
+        10
+      );
+
+    const user =
+      await prisma.user.create({
+        data: {
+          registrationNumber,
+          name,
+          year,
+          branch,
+          section,
+          phoneNumber,
+          email,
+          password:
+            hashedPassword,
+        },
+      });
 
     res.status(201).json({
-      message: "User registered successfully",
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        studentId: user.studentId,
-        department: user.department,
-      },
+      message:
+        "Registration successful",
+      user,
     });
   } catch (error) {
-    console.error("Registration error:", error);
+    console.error(error);
 
     res.status(500).json({
-      message: "Internal server error",
+      message:
+        "Internal server error",
     });
   }
 };
+
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const {
+      registrationNumber,
+      password,
+    } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({
-        message: "Email and password are required",
+    const user =
+      await prisma.user.findUnique({
+        where: {
+          registrationNumber,
+        },
       });
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { email },
-    });
 
     if (!user) {
       return res.status(401).json({
-        message: "Invalid email or password",
+        message:
+          "Invalid credentials",
       });
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const validPassword =
+      await bcrypt.compare(
+        password,
+        user.password
+      );
 
-    if (!isPasswordValid) {
+    if (!validPassword) {
       return res.status(401).json({
-        message: "Invalid email or password",
+        message:
+          "Invalid credentials",
       });
     }
 
-    const token = require("jsonwebtoken").sign(
+    const token = jwt.sign(
       {
         userId: user.id,
         role: user.role,
@@ -92,22 +141,15 @@ const login = async (req, res) => {
     );
 
     res.json({
-      message: "Login successful",
       token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        studentId: user.studentId,
-        department: user.department,
-      },
+      user,
     });
   } catch (error) {
-    console.error("Login error:", error);
+    console.error(error);
 
     res.status(500).json({
-      message: "Internal server error",
+      message:
+        "Internal server error",
     });
   }
 };
